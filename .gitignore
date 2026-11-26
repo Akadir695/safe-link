@@ -1,1 +1,7 @@
 .venv/
+.vscode/
+__pycache__/
+*.pyc
+safelink.db
+.env
+.DS_Store
