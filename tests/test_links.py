@@ -5,20 +5,16 @@ from app.main import app
 
 def test_unknown_code_returns_404():
     with TestClient(app) as client:
-       response = client.get("/999")
-       assert response.status_code == 404
-       assert response.json() == {"detail": "Short link not found"}
-    
-   
+        response = client.get("/999")
+        assert response.status_code == 404
+        assert response.json() == {"detail": "Short link not found"}
+
+
 def test_shorten_then_redirect():
     with TestClient(app) as client:
         response = client.post("/shorten", data={"long_url": "https://www.python.org"})
         assert response.status_code == 200
-        code = response.text.split("http://127.0.0.1:8000/")[1][:6]  
+        code = response.text.split("http://127.0.0.1:8000/")[1][:6]
         response = client.get(f"/{code}", follow_redirects=False)
         assert response.status_code == 307
         assert response.headers["location"] == "https://www.python.org"
-    
-   
-  
-    

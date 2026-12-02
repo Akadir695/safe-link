@@ -1,4 +1,6 @@
 import sqlite3
+
+
 def init_db():
     con = sqlite3.connect("safelink.db")
     cur = con.cursor()
@@ -12,7 +14,7 @@ def init_db():
     """)
     con.commit()
     con.close()
-    
+
 
 init_db()
 

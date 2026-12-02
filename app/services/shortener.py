@@ -1,9 +1,13 @@
-import string
 import secrets
 import sqlite3
+import string
+
 ALPHABET = string.ascii_letters + string.digits
+
+
 def generate_code(length=6):
-    return ''.join(secrets.choice(ALPHABET) for _ in range(length))
+    return "".join(secrets.choice(ALPHABET) for _ in range(length))
+
 
 def save_link(code, long_url):
     con = sqlite3.connect("safelink.db")
@@ -14,6 +18,8 @@ def save_link(code, long_url):
     )
     con.commit()
     con.close()
+
+
 def get_link(code):
     con = sqlite3.connect("safelink.db")
     cur = con.cursor()
@@ -26,8 +32,3 @@ def get_link(code):
     if row is None:
         return None
     return row[0]
- 
-  
-  
-  
-  
