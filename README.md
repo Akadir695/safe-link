@@ -1,5 +1,7 @@
 # SafeLink 🔗🛡️
 
+[![CI](https://github.com/Akadir695/safe-link/actions/workflows/ci.yml/badge.svg)](https://github.com/Akadir695/safe-link/actions/workflows/ci.yml)
+
 A URL shortener that checks every link for phishing and malware before anyone clicks.
 
 > ✅ **Status:** Stage 1 complete (basic shortener) · 🚧 Next: Stage 2 (click analytics + CI)
