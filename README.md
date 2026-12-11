@@ -4,7 +4,9 @@
 
 A URL shortener that checks every link for phishing and malware before anyone clicks.
 
+
 > ✅ **Status:** Stage 1 complete (basic shortener) · 🚧 Next: Stage 2 (click analytics + CI)
+> 🚧 **Status:** Stage 2 in progress: tests, Ruff, CI and branch protection done · Next: click analytics
 
 ## Why I'm building this
 
