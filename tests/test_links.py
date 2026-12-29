@@ -1,3 +1,5 @@
+import sqlite3
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -18,3 +20,22 @@ def test_shorten_then_redirect():
         response = client.get(f"/{code}", follow_redirects=False)
         assert response.status_code == 307
         assert response.headers["location"] == "https://www.python.org"
+
+
+def test_redirect_records_click():
+    with TestClient(app) as client:
+        # 1. Shorten a URL, and read the code from the result page
+        response = client.post("/shorten", data={"long_url": "https://www.python.org"})
+        code = response.text.split("http://127.0.0.1:8000/")[1][:6]
+
+        # 2. Visit the short link (the route calls save_click for us)
+        client.get(f"/{code}", follow_redirects=False)
+
+    # 3. Ask the database how many clicks this code has
+    con = sqlite3.connect("safelink.db")
+    count = con.execute(
+        "SELECT COUNT(*) FROM clicks WHERE code = ?", (code,)
+    ).fetchone()[0]
+    con.close()
+
+    assert count == 1

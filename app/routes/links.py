@@ -4,7 +4,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from app.services.shortener import generate_code, get_link, save_link
+from app.services.shortener import generate_code, get_link, save_click, save_link
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -24,8 +24,13 @@ def shorten_link(request: Request, long_url: Annotated[str, Form()]):
 
 
 @router.get("/{code}")
-def redirect_to_url(code: str):
+def redirect_to_url(code: str, request: Request):
     long_url = get_link(code)
     if long_url is None:
         raise HTTPException(status_code=404, detail="Short link not found")
+    save_click(
+        code,
+        user_agent=request.headers.get("user-agent"),
+        referrer=request.headers.get("referer"),
+    )
     return RedirectResponse(long_url)

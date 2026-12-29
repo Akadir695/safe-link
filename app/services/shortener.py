@@ -20,6 +20,17 @@ def save_link(code, long_url):
     con.close()
 
 
+def save_click(code, user_agent, referrer):
+    con = sqlite3.connect("safelink.db")
+    cur = con.cursor()
+    cur.execute(
+        "INSERT INTO clicks (code, user_agent,  referrer) VALUES (?, ?, ?)",
+        (code, user_agent, referrer),
+    )
+    con.commit()
+    con.close()
+
+
 def get_link(code):
     con = sqlite3.connect("safelink.db")
     cur = con.cursor()
