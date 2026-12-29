@@ -1,8 +1,14 @@
 import sqlite3
 
+DB_PATH = "safelink.db"
+
+
+def get_connection():
+    return sqlite3.connect(DB_PATH)
+
 
 def init_db():
-    con = sqlite3.connect("safelink.db")
+    con = get_connection()
     cur = con.cursor()
     cur.execute("""
         CREATE TABLE IF NOT EXISTS links (

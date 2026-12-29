@@ -1,7 +1,6 @@
-import sqlite3
-
 from fastapi.testclient import TestClient
 
+from app import database
 from app.main import app
 
 
@@ -32,7 +31,7 @@ def test_redirect_records_click():
         client.get(f"/{code}", follow_redirects=False)
 
     # 3. Ask the database how many clicks this code has
-    con = sqlite3.connect("safelink.db")
+    con = database.get_connection()
     count = con.execute(
         "SELECT COUNT(*) FROM clicks WHERE code = ?", (code,)
     ).fetchone()[0]

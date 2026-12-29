@@ -1,6 +1,7 @@
 import secrets
-import sqlite3
 import string
+
+from app.database import get_connection
 
 ALPHABET = string.ascii_letters + string.digits
 
@@ -10,7 +11,7 @@ def generate_code(length=6):
 
 
 def save_link(code, long_url):
-    con = sqlite3.connect("safelink.db")
+    con = get_connection()
     cur = con.cursor()
     cur.execute(
         "INSERT INTO links (code, long_url) VALUES (?, ?)",
@@ -21,7 +22,7 @@ def save_link(code, long_url):
 
 
 def save_click(code, user_agent, referrer):
-    con = sqlite3.connect("safelink.db")
+    con = get_connection()
     cur = con.cursor()
     cur.execute(
         "INSERT INTO clicks (code, user_agent,  referrer) VALUES (?, ?, ?)",
@@ -32,7 +33,7 @@ def save_click(code, user_agent, referrer):
 
 
 def get_link(code):
-    con = sqlite3.connect("safelink.db")
+    con = get_connection()
     cur = con.cursor()
     cur.execute(
         "SELECT long_url FROM links WHERE code = ?",
