@@ -1,4 +1,20 @@
+from collections import Counter
+
 from app.database import get_connection
+
+
+def get_browser_name(user_agent):
+    if user_agent is None:
+        return "Unknown"
+    if "Edg/" in user_agent:
+        return "Edge"
+    if "Chrome/" in user_agent:
+        return "Chrome"
+    if "Firefox/" in user_agent:
+        return "Firefox"
+    if "Safari/" in user_agent:
+        return "Safari"
+    return "Other"
 
 
 def get_total_clicks(code):
@@ -30,7 +46,10 @@ def get_top_browsers(code):
         (code,),
     ).fetchall()
     con.close()
-    return rows
+    counts = Counter()
+    for user_agent, count in rows:
+        counts[get_browser_name(user_agent)] += count
+    return counts.most_common()
 
 
 def get_top_referrers(code):
