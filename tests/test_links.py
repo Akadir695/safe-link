@@ -56,3 +56,10 @@ def test_stats_unknown_code_returns_404():
     with TestClient(app) as client:
         response = client.get("/stats/999")
         assert response.status_code == 404
+
+
+def test_result_page_links_to_stats():
+    with TestClient(app) as client:
+        response = client.post("/shorten", data={"long_url": "https://www.python.org"})
+        code = response.text.split("http://127.0.0.1:8000/")[1][:6]
+        assert f"/stats/{code}" in response.text
