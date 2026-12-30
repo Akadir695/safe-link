@@ -38,3 +38,21 @@ def test_redirect_records_click():
     con.close()
 
     assert count == 1
+
+
+def test_stats_page_shows_total_clicks():
+    with TestClient(app) as client:
+        response = client.post("/shorten", data={"long_url": "https://www.python.org"})
+        code = response.text.split("http://127.0.0.1:8000/")[1][:6]
+        client.get(f"/{code}", follow_redirects=False)
+        client.get(f"/{code}", follow_redirects=False)
+
+        response = client.get(f"/stats/{code}")
+        assert response.status_code == 200
+        assert "Total clicks: 2" in response.text
+
+
+def test_stats_unknown_code_returns_404():
+    with TestClient(app) as client:
+        response = client.get("/stats/999")
+        assert response.status_code == 404

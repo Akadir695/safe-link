@@ -5,6 +5,12 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app.services.shortener import generate_code, get_link, save_click, save_link
+from app.services.stats import (
+    get_clicks_per_day,
+    get_top_browsers,
+    get_top_referrers,
+    get_total_clicks,
+)
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -34,3 +40,20 @@ def redirect_to_url(code: str, request: Request):
         referrer=request.headers.get("referer"),
     )
     return RedirectResponse(long_url)
+
+
+@router.get("/stats/{code}")
+def show_stats(code: str, request: Request):
+    if get_link(code) is None:
+        raise HTTPException(status_code=404, detail="Short link not found")
+    return templates.TemplateResponse(
+        request,
+        "stats.html",
+        {
+            "code": code,
+            "total_clicks": get_total_clicks(code),
+            "clicks_per_day": get_clicks_per_day(code),
+            "top_browsers": get_top_browsers(code),
+            "top_referrers": get_top_referrers(code),
+        },
+    )

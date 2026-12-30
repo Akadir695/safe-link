@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Stats for {{ code }}</h2>
+<p class="total">Total clicks: {{ total_clicks }}</p>
+
+<h3>Clicks per day</h3>
+<ul>
+  {% for day, count in clicks_per_day %}
+  <li><span>{{ day }}</span><strong>{{ count }}</strong></li>
+  {% endfor %}
+</ul>
+
+<h3>Top browsers</h3>
+<ul>
+  {% for browser, count in top_browsers %}
+  <li><span>{{ browser }}</span><strong>{{ count }}</strong></li>
+  {% endfor %}
+</ul>
+
+<h3>Top referrers</h3>
+<ul>
+  {% for referrer, count in top_referrers %}
+  <li><span>{{ referrer or "Direct" }}</span><strong>{{ count }}</strong></li>
+  {% endfor %}
+</ul>
+{% endblock %}
