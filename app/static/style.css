@@ -62,3 +62,11 @@ button {
   background: var(--brand);
   cursor: pointer;
 }
+.card {
+  position: relative;
+  padding: 20px;
+  margin-bottom: 8px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}

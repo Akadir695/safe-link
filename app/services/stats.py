@@ -1,4 +1,5 @@
 from collections import Counter
+from datetime import UTC, datetime, timedelta
 
 from app.database import get_connection
 
@@ -61,3 +62,10 @@ def get_top_referrers(code):
     ).fetchall()
     con.close()
     return rows
+
+
+def get_last_7_days(code):
+    counts = dict(get_clicks_per_day(code))
+    today = datetime.now(UTC).date()
+    days = [str(today - timedelta(days=n)) for n in range(6, -1, -1)]
+    return [(day, counts.get(day, 0)) for day in days]

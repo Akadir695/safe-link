@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 from app.services.shortener import generate_code, get_link, save_click, save_link
 from app.services.stats import (
     get_clicks_per_day,
+    get_last_7_days,
     get_top_browsers,
     get_top_referrers,
     get_total_clicks,
@@ -55,5 +56,6 @@ def show_stats(code: str, request: Request):
             "clicks_per_day": get_clicks_per_day(code),
             "top_browsers": get_top_browsers(code),
             "top_referrers": get_top_referrers(code),
+            "last_7_days": get_last_7_days(code),
         },
     )
