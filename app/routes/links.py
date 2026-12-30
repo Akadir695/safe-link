@@ -27,7 +27,9 @@ def shorten_link(request: Request, long_url: Annotated[str, Form()]):
     code = generate_code()
     save_link(code, long_url)
     short_url = f"http://127.0.0.1:8000/{code}"
-    return templates.TemplateResponse(request, "result.html", {"short_url": short_url})
+    return templates.TemplateResponse(
+        request, "result.html", {"short_url": short_url, "code": code}
+    )
 
 
 @router.get("/{code}")

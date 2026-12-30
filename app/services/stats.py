@@ -32,7 +32,7 @@ def get_clicks_per_day(code):
     con = get_connection()
     cur = con.cursor()
     rows = cur.execute(
-        "SELECT DATE(clicked_at), COUNT(*) FROM clicks WHERE code = ? GROUP BY DATE(clicked_at)",
+        "SELECT DATE(clicked_at), COUNT(*) FROM clicks WHERE code = ? GROUP BY DATE(clicked_at) ORDER BY DATE(clicked_at)",
         (code,),
     ).fetchall()
     con.close()
