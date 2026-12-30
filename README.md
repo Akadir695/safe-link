@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/Akadir695/safe-link/actions/workflows/ci.yml/badge.svg)](https://github.com/Akadir695/safe-link/actions/workflows/ci.yml)
 
-A URL shortener that checks every link for phishing and malware before anyone clicks.
+A URL shortener with click analytics. Phishing and malware checks are coming next.
 
-> 🚧 **Status:** Stage 2 in progress: tests, Ruff, CI and branch protection done · Next: click analytics
+> 🚧 **Status:** Stage 2 complete (v0.2.0) · Next: link safety checks
+
+![Stats page showing total clicks and a chart of the last 7 days](docs/stats-page.png)
 
 ## Why I'm building this
 
@@ -17,11 +19,12 @@ I'm also using this project to learn backend development, DevOps and SRE by buil
 **Working now**
 - Shorten any URL into a 6-character code
 - Redirect from the short link to the original URL
+- Record every click with its time, browser and referrer
+- Stats page for each link: total clicks, clicks per day, top browsers and top referrers
+- Bar chart of the last 7 days
 - Clear 404 page for unknown short links
-- Simple web interface
 
 **Planned**
-- Click analytics (clicks over time, devices, referrers)
 - Phishing and malware checks (Google Safe Browsing + custom rules)
 - Safety preview page with an AI summary of the destination
 - Deployed on AWS with CI/CD, monitoring and alerts
@@ -30,14 +33,16 @@ I'm also using this project to learn backend development, DevOps and SRE by buil
 
 ```
 Paste URL → POST /shorten → random code → saved in SQLite → short link shown
-Visit /{code} → look up code → 307 redirect to original URL (or 404)
+Visit /{code} → look up code → save the click → 307 redirect to original URL (or 404)
+Visit /stats/{code} → query the clicks table → stats page with chart (or 404)
 ```
 
 ## 🧰 Tech stack
 
 - **Python 3.12** + **FastAPI**
-- **Jinja2** templates
+- **Jinja2** templates, **CSS** and **Chart.js**
 - **SQLite** (moving to PostgreSQL on AWS in Stage 5)
+- **pytest**, **Ruff** and **GitHub Actions**
 
 ## 🚀 Run it locally
 
@@ -52,21 +57,35 @@ fastapi dev app/main.py
 
 Open http://127.0.0.1:8000, paste a long URL and click **Shorten**.
 
+## ✅ Run the tests
+
+```bash
+python -m pytest
+```
+
+GitHub Actions runs Ruff and the tests on every pull request, and `main` only accepts changes that pass.
+
 ## 📁 Project structure
 
 ```
 app/
-├── main.py              # creates the app, runs init_db on startup
-├── database.py          # SQLite connection and links table
-├── routes/links.py      # web routes: home, shorten, redirect
-├── services/shortener.py# logic: generate codes, save and look up links
-└── templates/           # HTML pages (base, index, result)
+├── main.py               # creates the app, runs init_db on startup
+├── database.py           # SQLite connection, links and clicks tables
+├── routes/links.py       # web routes: home, shorten, redirect, stats
+├── services/shortener.py # generate codes, save and look up links, save clicks
+├── services/stats.py     # queries for the stats page
+├── static/               # CSS and chart JavaScript
+└── templates/            # HTML pages (base, index, result, stats)
+tests/                    # pytest tests, each with its own temporary database
 ```
 
 ## 🧠 Design decisions
 
-- **New code per shorten:** the same URL shortened twice gets two codes, so each share can have its own analytics (Stage 2).
-- **`secrets`, not `random`:** short codes are cryptographically random, so they can't be guessed.
+- **New code per shorten:** the same URL shortened twice gets two codes, so each share has its own analytics.
+- **One row per click:** a separate `clicks` table makes it possible to group by day, browser and referrer.
+- **No IP addresses stored:** the analytics don't need them, so SafeLink doesn't collect them.
+- **Isolated test database:** every test uses a temporary file, so tests never touch real data.
+- **`secrets`, not `random`:** short codes are cryptographically random, so they're hard to guess.
 - **Parameterised SQL queries:** `?` placeholders prevent SQL injection.
 - **404 for unknown codes:** prevents redirect loops and gives a clear error.
 - **Routes vs services:** routes handle requests, services hold the logic, so it's easier to test and extend.
@@ -74,7 +93,7 @@ app/
 ## 🗺️ Roadmap
 
 - [x] Stage 1: Basic shortener
-- [ ] Stage 2: Click analytics + automated tests (CI)
+- [x] Stage 2: Click analytics + automated tests (CI)
 - [ ] Stage 3: Safety checks + secrets management
 - [ ] Stage 4: Preview page + AI + Docker
 - [ ] Stage 5: Deploy to AWS with continuous deployment
