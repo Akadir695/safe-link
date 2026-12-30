@@ -43,12 +43,17 @@ def redirect_to_url(code: str, request: Request):
 
 
 @router.get("/stats/{code}")
-def show_stats(code: str):
+def show_stats(code: str, request: Request):
     if get_link(code) is None:
         raise HTTPException(status_code=404, detail="Short link not found")
-    return {
-        "total_clicks": get_total_clicks(code),
-        "clicks_per_day": get_clicks_per_day(code),
-        "top_browsers": get_top_browsers(code),
-        "top_referrers": get_top_referrers(code),
-    }
+    return templates.TemplateResponse(
+        request,
+        "stats.html",
+        {
+            "code": code,
+            "total_clicks": get_total_clicks(code),
+            "clicks_per_day": get_clicks_per_day(code),
+            "top_browsers": get_top_browsers(code),
+            "top_referrers": get_top_referrers(code),
+        },
+    )
