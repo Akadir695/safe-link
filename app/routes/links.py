@@ -4,6 +4,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.services.safety import find_warnings
 from app.services.shortener import generate_code, get_link, save_click, save_link
 from app.services.stats import (
     get_clicks_per_day,
@@ -28,7 +29,9 @@ def shorten_link(request: Request, long_url: Annotated[str, Form()]):
     save_link(code, long_url)
     short_url = f"http://127.0.0.1:8000/{code}"
     return templates.TemplateResponse(
-        request, "result.html", {"short_url": short_url, "code": code}
+        request,
+        "result.html",
+        {"short_url": short_url, "code": code, "warnings": find_warnings(long_url)},
     )
 
 
