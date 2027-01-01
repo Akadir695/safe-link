@@ -63,3 +63,17 @@ def test_result_page_links_to_stats():
         response = client.post("/shorten", data={"long_url": "https://www.python.org"})
         code = response.text.split("http://127.0.0.1:8000/")[1][:6]
         assert f"/stats/{code}" in response.text
+
+
+def test_suspicious_link_shows_warning():
+    with TestClient(app) as client:
+        response = client.post(
+            "/shorten", data={"long_url": "http://192.168.4.20/login"}
+        )
+        assert "This link looks suspicious" in response.text
+
+
+def test_normal_link_shows_no_warning():
+    with TestClient(app) as client:
+        response = client.post("/shorten", data={"long_url": "https://python.org"})
+        assert "This link looks suspicious" not in response.text

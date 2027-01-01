@@ -1,8 +1,19 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <p>Your short link:</p>
-  <a href="{{ short_url }}">{{ short_url }}</a>
-  <p><a href="/">Shorten another</a></p>
-  <p><a href="/stats/{{ code }}">View stats</a></p>
+{% if warnings %}
+<div class="warning">
+  <strong>⚠️ This link looks suspicious</strong>
+  <ul>
+    {% for warning in warnings %}
+    <li>{{ warning }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<p>Your short link:</p>
+<a href="{{ short_url }}">{{ short_url }}</a>
+<p><a href="/stats/{{ code }}">View stats</a></p>
+<p><a href="/">Shorten another</a></p>
 {% endblock %}
